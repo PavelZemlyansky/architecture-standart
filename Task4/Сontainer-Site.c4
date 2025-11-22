@@ -1,0 +1,28 @@
+@startuml
+
+!include /home/kishjar/Documents/Heatseeker/C4_Container.puml
+
+title **Даиграмма контейнеров для Интернет-банка**
+
+Person_Ext(user, Client, "User")
+Person(froffice, "FrOffice Employee", "Сотрудник управления обслуживанием в сети отделений")
+Person(bkodeposit, "BkOffice deposits Employee", "Сотрудник управления обслуживанием депозитных продуктов")
+
+System_Ext(ccsext, "External call center system", "Система партнерского кол-центра")
+System(ссbank, "Bank call center system", "Система кол-центра Банка")
+
+
+System_Boundary(c1, "Site") {
+    Container(front, "Frontend", "В браузере клиента, React js")
+    Container(backend1, "Backend", "PHP", "Бэкэнд сайта")
+}
+
+Rel(froffice, front, "Заведение маркетинговых кампаний")
+Rel(user, front, "Use", "HTTPS")
+Rel(front, backend1, "Use", "HTTPS")
+Rel(bkodeposit, backend1, "Загрузка ставок по депозитам в csv", "SFTP, mTLS")
+Rel(ссbank, backend1, "Получение ставок по депозитам в csv", "SFTP, mTLS")
+Rel(ccsext, backend1, "Получение ставок по депозитам в csv", "SFTP, mTLS")
+
+
+@enduml

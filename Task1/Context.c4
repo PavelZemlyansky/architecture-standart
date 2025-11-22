@@ -1,0 +1,36 @@
+@startuml
+
+!include ./C4templates/C4_Context.puml
+
+Person_Ext(client, "Client", "Клиент банка")
+Person(froffice, "FrOffice Employee", "Сотрудник управления обслуживанием в сети отделений")
+Person(bkodeposit, "BkOffice deposits Employee", "Сотрудник управления обслуживанием депозитных продуктов")
+Person(bkocredit, "BkOffice credits Employee", "Сотрудник управления обслуживанием кредитных продуктов")
+Person(ccbankemp, "Bank Call Center Employee", "Сотрудник кол-центра банка «Стандарт»")
+Person_Ext(ccext, "External Call Center Employee", "Сотрудник партнерского кол-центра")
+
+System_Ext(ccsext, "External call center system", "Система партнерского кол-центра")
+System_Ext(telecomgw, "Telecom provider SMS Gateway", "СМС-шлюз телеком-оператора")
+
+Enterprise_Boundary(Bank, "Системы, принадлежащие Банку") {
+    System(abs, "ABS", "Автоматизированная банковская система")
+    System(site, "WebSite", "Сайт Банка")
+    System(ibank, "InternetBank", "Интернет-банк")
+    System(smsgw, "SMSGateway", "СМС-шлюз")
+    System(ссbank, "Bank call center system", "Система кол-центра Банка")
+}
+
+Rel(froffice, site, "Заведение маркетинговых кампаний")
+Rel(ccbankemp, ссbank, "Использует")
+Rel(bkodeposit, abs, "Использует")
+Rel(bkocredit, abs, "Использует")
+Rel(ccext, ccsext, "Использует")
+Rel(client, site, "Использует")
+Rel(client, ibank, "Использует")
+Rel(abs, smsgw, "Передача оповещений")
+Rel(smsgw, telecomgw, "Передача оповещений")
+Rel(ibank, abs, "Открытие счетов, проведение платежей", "postgres")
+Rel(ссbank, abs, "Клиентские заявки")
+Rel(ccsext, abs, "Клиентские заявки")
+
+@enduml

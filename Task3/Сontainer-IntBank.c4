@@ -1,0 +1,31 @@
+@startuml
+
+!include /home/kishjar/Documents/Heatseeker/C4_Container.puml
+
+title **Даиграмма контейнеров для Интернет-банка**
+
+Person_Ext(user, Client, "User")
+Container(kafka, "Kafka", "кластер Kafka")
+Container(mon, "Monitoring", "Система мониторинга")
+Container(smsgw, "SMSGateway", "СМС-шлюз")
+
+System_Boundary(c1, "Internet-Bank") {
+    Container(front, "Frontend", "В браузере клиента, ASP.NET")
+    Container(backend1, "Backend", ".NET", "Бэкэнд интернет-банка")
+    Container(kadapter1, "Kafka Adapter", "Java", "Адаптер Kafka")
+    ContainerDb(database1, "SQL Database", "MSSQL", "Хранение сущностей")
+    Container(balancer, "Balancer", "Балансировщик, nginx")
+}
+
+Rel(user, front, "Use", "HTTPS")
+Rel(front, balancer, "Use", "HTTPS")
+Rel(balancer, backend1, "Use", "HTTPS")
+Rel(backend1, kadapter1, "Отправка заявок на депозит", "REST")
+Rel(kadapter1, kafka, "Чтение ставок и депозитов, отправка заявок", "Kafka")
+Rel(kadapter1, database1, "Сохранение депозитов и ставок", "sql")
+Rel(backend1, database1, "Хранение и чтение данных", "sql")
+Rel(kadapter1, mon, "Метрики", "Prometheus")
+Rel(backend1, mon, "Метрики", "Prometheus")
+Rel(backend1, smsgw, "Запрос на отправку СМС", "REST")
+
+@enduml

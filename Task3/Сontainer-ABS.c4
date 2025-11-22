@@ -1,0 +1,33 @@
+@startuml
+
+!include /home/kishjar/Documents/Heatseeker/C4_Container.puml
+
+title **Диаграмма контейнеров для АБС**
+
+Person(user, Manager, "User")
+Container(kafka, "Kafka", "кластер Kafka")
+Container(mon, "Monitoring", "Система мониторинга")
+Container(smsgw, "SMSGateway", "СМС-шлюз")
+Container(ibank, "Internet-bank", "Колцентр Банка")
+Container(ссbank, "Bank Call Center", "Интернет-банк")
+System_Ext(ccsext, "External call center system", "Система партнерского кол-центра")
+
+System_Boundary(c1, "ABS") {
+    Container(front, "Desktop Client", "Delphi")
+    ContainerDb(database1, "Database", "Oracle", "Хранение сущностей и основная логика")
+
+}
+
+Rel(user, front, "Use")
+Rel(front, database1, "Use", "sql")
+Rel(database1, mon, "Метрики", "Prometheus")
+Rel(database1, kafka, "Отправка ставок и депозитов, получение заявок", "kafka")
+Rel(database1, smsgw, "Отправка СМС", "REST")
+Rel(ibank, database1, "Просмотр счетов, осуществление транзакций", "sql")
+Rel(ссbank, database1, "Создание заявок", "sql")
+Rel(ccsext, database1, "Создание заявок", "sql")
+
+
+
+
+@enduml
